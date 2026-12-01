@@ -1,5 +1,8 @@
-export default function ChronologiePage() {
-  const sections = [
+/**
+ * Initial content for the Chronologie page.
+ * Used as a fallback until the administrator saves the page in the CMS.
+ */
+export const chronologySeedSections: { id: string; title: string; subtitle?: string; content: string }[] = [
     {
       id: "intro",
       title: "Einleitung",
@@ -109,95 +112,4 @@ Durch Auswanderung und Verheiratung verließen Schwießelmänner und -frauen ihr
 
 Auf unsere Herkunft aus der mecklenburgischen Ackerfurche können wir Schwießelmänner stolz sein.`,
     },
-  ];
-
-  return (
-    <div className="space-y-8 sm:space-y-10 lg:space-y-12">
-      {/* Header */}
-      <div className="section-shell rounded-[2rem] px-5 py-7 sm:px-8 sm:py-9">
-        <h1 className="mb-3 text-5xl font-semibold text-[var(--brown-deep)] sm:text-6xl">Chronologie</h1>
-        <p className="max-w-3xl text-base leading-relaxed text-[rgba(45,36,23,0.78)] sm:text-lg">
-          Eine kleine Chronologie der Schwießelmänner – von Rostock bis Berlin, vom Mittelalter bis heute.
-        </p>
-      </div>
-
-      {/* Table of Contents */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        {sections.map((section) => (
-          <a
-            key={section.id}
-            href={`#${section.id}`}
-            className="paper-panel rounded-2xl px-4 py-3 text-sm font-medium text-[var(--brown-deep)] transition-colors hover:bg-[rgba(227,236,222,0.65)]"
-          >
-            {section.title}
-          </a>
-        ))}
-      </div>
-
-      {/* Sections */}
-      <div className="space-y-16">
-        {sections.map((section, idx) => (
-          <section
-            key={section.id}
-            id={section.id}
-            className="section-shell scroll-mt-24 rounded-[2rem] px-5 py-6 sm:px-7 sm:py-8"
-          >
-            {/* Section Header */}
-            <div className="mb-6 border-b border-[rgba(95,61,40,0.14)] pb-4">
-              <div className="flex items-start gap-4">
-                <div className="text-2xl font-semibold text-[var(--orange-deep)] opacity-50 select-none sm:text-3xl">
-                  {String(idx + 1).padStart(2, "0")}
-                </div>
-                <div className="flex-1">
-                  <h2 className="text-3xl font-semibold text-[var(--brown-deep)] sm:text-[2.2rem]">{section.title}</h2>
-                  {section.subtitle && (
-                    <p className="mt-1 text-sm italic text-[var(--green-deep)]">{section.subtitle}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="max-w-none">
-              <div className="space-y-4 text-[var(--foreground)] leading-relaxed">
-                {section.content.split("\n\n").map((para, pidx) => (
-                  <p key={pidx} className="text-base sm:text-[1.05rem]">
-                    {para}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* Section Footer */}
-            <div className="mt-8 flex flex-col gap-3 border-t border-[rgba(95,61,40,0.1)] pt-5 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
-              <span>Abschnitt {idx + 1} von {sections.length}</span>
-              {idx < sections.length - 1 && (
-                <a
-                  href={`#${sections[idx + 1].id}`}
-                  className="font-semibold text-[var(--green-deep)] transition-colors hover:text-[var(--brown-deep)]"
-                >
-                  Nächster Abschnitt →
-                </a>
-              )}
-            </div>
-          </section>
-        ))}
-      </div>
-
-      {/* Back to top */}
-      <div className="flex justify-center pt-8">
-        <a
-          href="#intro"
-          className="rounded-full bg-[var(--green-deep)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brown-deep)]"
-        >
-          ↑ Nach oben
-        </a>
-      </div>
-
-      {/* Footer */}
-      <div className="mt-16 border-t border-[rgba(95,61,40,0.14)] pt-8 text-center text-sm text-stone-500">
-        <p className="italic">Christian Schwießelmann, zu Weihnachten 2025 in Geltow</p>
-      </div>
-    </div>
-  );
-}
+];

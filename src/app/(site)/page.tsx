@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { loadGedcomData } from "@/lib/gedcom-loader";
-import { getAllArticles } from "@/lib/articles";
+import { getPublicGedcom, getPublishedArticles } from "@/lib/content/repository";
+import { countGenerations } from "@/lib/gedcom-stats";
+import { formatDate } from "@/lib/format";
 
-export default function HomePage() {
-  const data = loadGedcomData();
-  const articles = getAllArticles().slice(0, 2);
-  const personCount = data.persons.size;
-  const familyCount = data.families.size;
+export default async function HomePage() {
+  const [data, allArticles] = await Promise.all([getPublicGedcom(), getPublishedArticles()]);
+  const articles = allArticles.slice(0, 2);
+  const personCount = data.persons.length;
+  const familyCount = data.families.length;
+  const generations = countGenerations(data);
 
   return (
     <div className="space-y-8 sm:space-y-10 lg:space-y-12">
@@ -37,7 +39,7 @@ export default function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[var(--orange-deep)]">Schwerpunkte</p>
             <div className="mt-4 space-y-4 text-sm text-[rgba(45,36,23,0.8)] sm:text-base">
               <div className="rounded-2xl bg-[rgba(227,236,222,0.65)] p-4">
-                Familienbeziehungen aus lokalen GEDCOM-Dateien, lesbar auf Desktop und Mobilgeräten.
+                Familienbeziehungen aus dem Stammbaum, lesbar auf Desktop und Mobilgeräten.
               </div>
               <div className="rounded-2xl bg-[rgba(243,214,185,0.55)] p-4">
                 Artikel, Chronologie und Kontakt in einer ruhigen, archivartigen Oberfläche.
@@ -52,7 +54,7 @@ export default function HomePage() {
         {[
           { label: "Personen", value: personCount, href: "/stammbaum" },
           { label: "Familien", value: familyCount, href: "/stammbaum" },
-          { label: "Generationen", value: "4+", href: "/chronologie" },
+          { label: "Generationen", value: generations || "–", href: "/stammbaum" },
         ].map((stat) => (
           <Link
             key={stat.label}
@@ -106,7 +108,7 @@ export default function HomePage() {
                 className="paper-panel block rounded-[1.5rem] p-5 transition-transform hover:-translate-y-1 sm:p-6"
               >
                 <div className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--orange-deep)]">
-                  {new Date(article.date).toLocaleDateString("de-DE", { year: "numeric", month: "long", day: "numeric" })}
+                  {formatDate(article.date)}
                 </div>
                 <h3 className="mb-1 text-xl font-semibold text-[var(--brown-deep)] sm:text-2xl">{article.title}</h3>
                 <p className="text-sm leading-relaxed text-[rgba(45,36,23,0.72)]">{article.excerpt}</p>

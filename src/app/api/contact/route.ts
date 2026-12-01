@@ -4,7 +4,12 @@ interface ContactPayload {
   name: string;
   email: string;
   message: string;
+  /** Honeypot field – invisible for humans, filled in by spam bots. */
+  website?: string;
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 /**
  * POST /api/contact
@@ -13,11 +18,16 @@ interface ContactPayload {
  */
 export async function POST(request: NextRequest) {
   try {
-    const body: ContactPayload = await request.json();
-    const { name, email, message } = body;
+    const body: Partial<ContactPayload> = await request.json();
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+
+    // Spam bot: pretend success, do nothing.
+    if (body.website) return NextResponse.json({ success: true }, { status: 200 });
 
     // Server-side validation
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
+    if (!name || !email || !message) {
       return NextResponse.json(
         { error: "Alle Pflichtfelder müssen ausgefüllt sein." },
         { status: 400 }
@@ -32,7 +42,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (message.trim().length < 10) {
+    if (name.length > 200 || email.length > 320 || message.length > 10000) {
+      return NextResponse.json({ error: "Eingabe zu lang." }, { status: 400 });
+    }
+
+    if (message.length < 10) {
       return NextResponse.json(
         { error: "Die Nachricht ist zu kurz." },
         { status: 400 }
@@ -58,9 +72,9 @@ export async function POST(request: NextRequest) {
           from: `"Chronik Schwiesselmann" <${process.env.SMTP_USER}>`,
           to: process.env.CONTACT_TO ?? process.env.SMTP_USER,
           replyTo: email,
-          subject: `Kontaktanfrage von ${name}`,
+          subject: `Kontaktanfrage von ${name.replace(/[\r\n]+/g, " ")}`,
           text: `Name: ${name}\nE-Mail: ${email}\n\nNachricht:\n${message}`,
-          html: `<p><strong>Name:</strong> ${name}</p><p><strong>E-Mail:</strong> ${email}</p><hr/><p>${message.replace(/\n/g, "<br/>")}</p>`,
+          html: `<p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>E-Mail:</strong> ${escapeHtml(email)}</p><hr/><p>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>`,
         });
       } catch (mailErr) {
         console.error("E-Mail konnte nicht gesendet werden:", mailErr);
