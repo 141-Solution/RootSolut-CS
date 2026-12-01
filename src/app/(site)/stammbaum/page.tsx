@@ -1,30 +1,41 @@
-import { loadGedcomData } from "@/lib/gedcom-loader";
-import { GedcomPerson, GedcomFamily } from "@/lib/gedcom-parser";
+import { getPublicGedcom } from "@/lib/content/repository";
+import { gedcomYear } from "@/lib/gedcom-parser";
 import StammbaumClient from "@/components/StammbaumClient";
 
-export default function StammbaumPage() {
-  const data = loadGedcomData();
+export const metadata = {
+  title: "Stammbaum",
+  description: "Personen und Familien der Schwiesselmänner.",
+};
 
-  const persons: GedcomPerson[] = Array.from(data.persons.values()).sort((a, b) => {
-    const ya = parseInt(a.birthDate?.match(/\d{4}/)?.[0] ?? "0");
-    const yb = parseInt(b.birthDate?.match(/\d{4}/)?.[0] ?? "0");
-    if (ya !== yb) return yb - ya; // descending: youngest first
-    return a.fullName.localeCompare(b.fullName, "de");
-  });
+export default async function StammbaumPage() {
+  const data = await getPublicGedcom();
 
-  const families: GedcomFamily[] = Array.from(data.families.values());
-  const personsMap: Record<string, GedcomPerson> = Object.fromEntries(data.persons);
+  // Persons for the search list: anonymised living persons are left out
+  // (they still appear as placeholders inside the tree view).
+  const listed = data.persons
+    .filter((p) => !p.isPrivate)
+    .sort((a, b) => {
+      const ya = gedcomYear(a.birthDate) ?? 0;
+      const yb = gedcomYear(b.birthDate) ?? 0;
+      if (ya !== yb) return yb - ya; // youngest first
+      return a.fullName.localeCompare(b.fullName, "de");
+    });
 
   return (
     <div className="space-y-6 sm:space-y-8">
       <div className="section-shell rounded-[2rem] px-5 py-7 sm:px-8 sm:py-9">
         <h1 className="mb-2 text-5xl font-semibold text-[var(--brown-deep)] sm:text-6xl">Stammbaum</h1>
         <p className="text-base text-[rgba(45,36,23,0.78)] sm:text-lg">
-          {persons.length} Personen und {families.length} Familien erfasst.
+          {data.persons.length} Personen und {data.families.length} Familien erfasst.
         </p>
+        {data.persons.length !== listed.length && (
+          <p className="mt-2 text-sm text-stone-500">
+            Aus Datenschutzgründen werden die Angaben zu lebenden Personen nicht angezeigt.
+          </p>
+        )}
       </div>
 
-      <StammbaumClient persons={persons} families={families} personsMap={personsMap} />
+      <StammbaumClient persons={listed} allPersons={data.persons} families={data.families} />
     </div>
   );
 }

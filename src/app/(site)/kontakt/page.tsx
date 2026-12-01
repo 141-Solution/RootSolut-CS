@@ -33,16 +33,17 @@ export default function KontaktPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!validate()) return;
+    const honeypot = (e.currentTarget.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
 
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, website: honeypot }),
       });
       if (res.ok) {
         setStatus("success");
@@ -81,6 +82,8 @@ export default function KontaktPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="paper-panel rounded-[2rem] p-5 space-y-5 sm:p-7">
+          {/* Honeypot against spam bots – hidden from humans and screen readers */}
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
           {status === "error" && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm">
               Es ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.

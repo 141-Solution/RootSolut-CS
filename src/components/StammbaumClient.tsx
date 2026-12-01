@@ -5,12 +5,18 @@ import { GedcomPerson, GedcomFamily } from "@/lib/gedcom-parser";
 import PedigreeView from "@/components/PedigreeView";
 
 interface Props {
+  /** Persons shown in the search list */
   persons: GedcomPerson[];
+  /** All persons (incl. anonymised placeholders) for the tree view */
+  allPersons: GedcomPerson[];
   families: GedcomFamily[];
-  personsMap: Record<string, GedcomPerson>;
 }
 
-export default function StammbaumClient({ persons, families, personsMap }: Props) {
+export default function StammbaumClient({ persons, allPersons, families }: Props) {
+  const personsMap = useMemo(
+    () => Object.fromEntries(allPersons.map((p) => [p.id, p])) as Record<string, GedcomPerson>,
+    [allPersons]
+  );
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selected, setSelected] = useState<GedcomPerson | null>(null);
