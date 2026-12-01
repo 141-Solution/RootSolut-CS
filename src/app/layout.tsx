@@ -1,17 +1,31 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const displayFont = Cormorant_Garamond({
-  subsets: ["latin"],
+/*
+ * Fonts are self-hosted from the @fontsource packages instead of next/font/google:
+ * the build no longer depends on Google's servers (which broke Vercel builds) and
+ * visitors' browsers never contact Google (DSGVO).
+ */
+const displayFont = localFont({
   variable: "--font-display",
-  weight: ["500", "600", "700"],
+  display: "swap",
+  src: [
+    { path: "../../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2", weight: "500" },
+    { path: "../../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2", weight: "600" },
+    { path: "../../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2", weight: "700" },
+  ],
 });
 
-const bodyFont = Source_Sans_3({
-  subsets: ["latin"],
+const bodyFont = localFont({
   variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  src: [
+    { path: "../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2", weight: "400" },
+    { path: "../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-500-normal.woff2", weight: "500" },
+    { path: "../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2", weight: "600" },
+    { path: "../../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2", weight: "700" },
+  ],
 });
 
 export const metadata: Metadata = {
