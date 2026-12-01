@@ -9,6 +9,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/source-sans-3": "^5.3.1",
     "@tiptap/extension-image": "^3.35.1",
     "@tiptap/extension-text-align": "^3.35.1",
     "@tiptap/extensions": "^3.35.1",
